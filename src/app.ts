@@ -10,7 +10,6 @@ import { readConfig, Config, frontendBuildPath, Globals } from './config'
 import { createLogger, LogsStorage } from './services/logging'
 import { getApiRouter } from './api'
 
-import 'express-async-errors'
 
 export interface AppOptions {
     config?: Partial<Config>
