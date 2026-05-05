@@ -8,6 +8,8 @@ import rateLimit from 'express-rate-limit'
 import { TorrentClient } from './services/torrent-client'
 import { readConfig, Config, frontendBuildPath, Globals } from './config'
 import { createLogger, LogsStorage } from './services/logging'
+import { SubtitleService } from './services/subtitle'
+import { DlnaService } from './services/dlna'
 import { getApiRouter } from './api'
 
 import 'express-async-errors'
@@ -32,6 +34,9 @@ export function createApp(options?: AppOptions): Globals {
             logger,
             ...config.torrents,
         })
+
+    const subtitleService = new SubtitleService(logger)
+    const dlnaService = new DlnaService(logger)
 
     const app = express()
     app.use(cors())
@@ -67,13 +72,13 @@ export function createApp(options?: AppOptions): Globals {
         })
     }
 
-    return { app, client, logger, config, logStorage }
+    return { app, client, logger, config, logStorage, subtitleService, dlnaService }
 }
 
 export function createAndRunApp(options?: AppOptions): Globals {
-    const { app, config, logger, client, logStorage } = createApp(options)
+    const { app, config, logger, client, logStorage, subtitleService, dlnaService } = createApp(options)
 
-    const server = app.listen(config.port, config.host, () => {
+    const server = app.listen(config.port, config.host, async () => {
         const accessHost = config.host === '0.0.0.0' ? '127.0.0.1' : config.host
 
         logger.info(
@@ -85,6 +90,15 @@ export function createAndRunApp(options?: AppOptions): Globals {
                 ] : [])
             ].join('\n')
         )
+
+        // Start DLNA discovery service
+        if (dlnaService) {
+            try {
+                await dlnaService.start(config.host, config.port)
+            } catch (err) {
+                logger.warn(`Failed to start DLNA service: ${err}`)
+            }
+        }
     })
 
     const httpTerminator = createHttpTerminator({
@@ -101,6 +115,12 @@ export function createAndRunApp(options?: AppOptions): Globals {
         }
 
         try {
+            await dlnaService?.stop()
+        } catch (err) {
+            logger.warn(`Error while terminating DLNA service: ${err}`)
+        }
+
+        try {
             await client.destroy()
         } catch (err) {
             logger.warn(`Error while terminating torrents client: ${err}`)
@@ -112,5 +132,5 @@ export function createAndRunApp(options?: AppOptions): Globals {
     process.on('SIGTERM', shutdown)
     process.on('SIGINT', shutdown)
 
-    return { app, config, logger, client, logStorage }
+    return { app, config, logger, client, logStorage, subtitleService, dlnaService }
 }

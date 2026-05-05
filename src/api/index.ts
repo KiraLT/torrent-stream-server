@@ -14,7 +14,7 @@ import { handleApiErrors } from '../helpers/errors'
 import { createRouter, openapi } from '../services/openapi'
 
 export function getApiRouter(globals: Globals): Router {
-    const { config, logger } = globals
+    const { config, logger, dlnaService } = globals
     const app = Router()
 
     const apiKey = config.security.apiKey || config.security.streamApi.key
@@ -25,6 +25,42 @@ export function getApiRouter(globals: Globals): Router {
 
     app.get('/status', (_req, res) => res.send({ status: 'ok' }))
 
+    // DLNA Device Description endpoint
+    app.get('/device-description.xml', (_req, res) => {
+        if (!dlnaService) {
+            return res.status(404).send('DLNA not available')
+        }
+        res.type('application/xml')
+        res.send(dlnaService.getDeviceDescriptionXml(config.host, config.port))
+    })
+
+    app.get('/api/dlna/devices', async (req, res) => {
+        requireApiKey(req)
+        if (!dlnaService) {
+            return res.status(404).send('DLNA not available')
+        }
+
+        const devices: Array<{ id: string; name: string; location: string }> =
+            await dlnaService.discoverRenderers()
+        res.send(
+            devices.map(({ id, name, location }) => ({
+                id,
+                name,
+                location,
+            }))
+        )
+    })
+
+    app.post('/api/dlna/cast', async (req, res) => {
+        requireApiKey(req)
+        if (!dlnaService) {
+            return res.status(404).send('DLNA not available')
+        }
+
+        await dlnaService.cast(req.body)
+        res.send({ success: true })
+    })
+
     if (config.security.apiEnabled) {
         app.use(
             middleware({
@@ -32,8 +68,11 @@ export function getApiRouter(globals: Globals): Router {
                 validateRequests: true,
                 validateResponses: config.environment === 'development',
                 ignorePaths: (path: string) => {
-                    return !['/api', '/stream', '/playlist'].some((v) =>
-                        path.startsWith(v)
+                    return (
+                        path.startsWith('/api/dlna') ||
+                        !['/api', '/stream', '/playlist'].some((v) =>
+                            path.startsWith(v)
+                        )
                     )
                 },
                 validateSecurity: apiKey
@@ -76,4 +115,17 @@ export function getApiRouter(globals: Globals): Router {
     app.use(handleApiErrors(logger))
 
     return app
+
+    function requireApiKey(req: any): void {
+        if (!apiKey) {
+            return
+        }
+
+        const [type = '', token] = (req.headers.authorization || '').split(' ')
+        if (type.toLowerCase() === 'bearer' && token === apiKey) {
+            return
+        }
+
+        throw new HttpError(HttpStatusCodes.FORBIDDEN)
+    }
 }

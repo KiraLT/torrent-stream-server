@@ -2,16 +2,24 @@ import React, { useState } from 'react'
 import { Card, Row, Col, DropdownButton, Dropdown } from 'react-bootstrap'
 
 import { TorrentFileModel, TorrentModel } from 'common/api'
-import { FilePlayerWidget } from 'features/player'
+import { FilePlayerWidget, MediaQueueItem, SubtitleTrack } from 'features/player'
 import { GoogleDrivePopupWidget } from 'features/storage'
 import { formatFileName } from '../utils'
 
 export function TorrentViewWidget({
     file,
     torrent,
+    playlist,
+    subtitleTracks,
+    bearer,
+    onFileChange,
 }: {
     file: TorrentFileModel
     torrent: TorrentModel
+    playlist?: MediaQueueItem[]
+    subtitleTracks?: SubtitleTrack[]
+    bearer?: string
+    onFileChange?: (file: MediaQueueItem) => void
 }): JSX.Element {
     const [gdriveOpen, setGdriveOpen] = useState(false)
 
@@ -27,6 +35,11 @@ export function TorrentViewWidget({
                 url={file.stream}
                 name={file.name}
                 type={file.type}
+                path={file.path}
+                playlist={playlist}
+                subtitleTracks={subtitleTracks}
+                bearer={bearer}
+                onFileChange={onFileChange}
             />
             <Card className="mt-3">
                 <Card.Header>

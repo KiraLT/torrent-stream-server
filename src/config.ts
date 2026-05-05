@@ -263,4 +263,6 @@ export interface Globals {
     logStorage: LogsStorage
     app: Express
     client: TorrentClient
+    subtitleService?: any
+    dlnaService?: any
 }

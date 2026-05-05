@@ -260,6 +260,80 @@ select.form-control:active {
         background-color: rgba(255, 255, 255, 0.7);
         color: #4176bc;
     }
+
+    .vjs-dlna-cast-button {
+        min-width: 3.5em;
+    }
+
+    .vjs-dlna-network-icon {
+        display: block;
+        position: relative;
+        width: 2em;
+        height: 2em;
+        margin: 1em auto 0;
+
+        &:before,
+        &:after {
+            content: '';
+            position: absolute;
+            top: 0.8em;
+            width: 0.85em;
+            height: 1px;
+            background: currentColor;
+        }
+
+        &:before {
+            left: 0.38em;
+            transform: rotate(35deg);
+        }
+
+        &:after {
+            right: 0.38em;
+            transform: rotate(-35deg);
+        }
+    }
+
+    .vjs-dlna-node {
+        position: absolute;
+        width: 0.48em;
+        height: 0.48em;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.35);
+    }
+
+    .vjs-dlna-node-main {
+        top: 0.05em;
+        left: 0.76em;
+    }
+
+    .vjs-dlna-node-left {
+        bottom: 0.15em;
+        left: 0.15em;
+    }
+
+    .vjs-dlna-node-right {
+        right: 0.15em;
+        bottom: 0.15em;
+    }
+}
+
+.player-queue {
+    color: #fff;
+
+    .player-queue-list {
+        max-height: 220px;
+        overflow: auto;
+    }
+
+    .list-group-item {
+        cursor: pointer;
+    }
+
+    .list-group-item.active {
+        background-color: rgba(65, 118, 188, 0.25) !important;
+        border-color: rgba(65, 118, 188, 0.8) !important;
+    }
 }
 
 $icon-chromecast--default: '../images/ic_cast_white_24dp.png';

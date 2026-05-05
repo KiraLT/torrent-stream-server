@@ -34,6 +34,12 @@ HTTP server to convert any torrent to stream with video support.
 * `torrent-stream-server serve`
 * Go to http://127.0.0.1:3000
 
+Recommended runtime: Node.js 24.x LTS
+
+For frontend development behind a forwarded port, the UI auto-detects GitHub
+Codespaces and Gitpod API URLs. For custom setups, set `REACT_APP_API_URL` to
+the backend origin before starting the frontend.
+
 [Read more](https://github.com/KiraLT/torrent-stream-server/wiki/setup#npm-package)
   
 ### Other options

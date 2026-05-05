@@ -9,6 +9,8 @@ import { Globals } from '../config'
 import { verifyJwtToken, getSteamUrl } from '../helpers'
 import { createRoute, Route, getRouteUrl } from '../services/openapi'
 
+const STREAM_SOCKET_TIMEOUT_MS = 2 * 60 * 60 * 1000
+
 export function getStreamRouter(
     { config, client }: Globals,
 ): Route[] {
@@ -66,7 +68,7 @@ export function getStreamRouter(
             })
 
             if (typeof req.socket.setTimeout === 'function') {
-                req.socket.setTimeout(2 * 60 * 60 * 10)
+                req.socket.setTimeout(STREAM_SOCKET_TIMEOUT_MS)
             }
 
             const torrent = await client.addTorrent(link)
@@ -105,6 +107,20 @@ export function getStreamRouter(
             const parsedRange = req.headers.range
                 ? rangeParser(file.length, req.headers.range)
                 : undefined
+
+            if (parsedRange === -1) {
+                res.statusCode = HttpStatusCodes.REQUESTED_RANGE_NOT_SATISFIABLE
+                res.setHeader('Content-Range', `bytes */${file.length}`)
+                return res.end()
+            }
+
+            if (parsedRange === -2) {
+                throw new HttpError(
+                    HttpStatusCodes.BAD_REQUEST,
+                    'Malformed Range header'
+                )
+            }
+
             const range =
                 parsedRange instanceof Array ? parsedRange[0] : undefined
 
@@ -148,20 +164,37 @@ export function getStreamRouter(
             )
             
             if (typeof req.socket.setTimeout === 'function') {
-                req.socket.setTimeout(2 * 60 * 60 * 10)
+                req.socket.setTimeout(STREAM_SOCKET_TIMEOUT_MS)
             }
 
             res.attachment(torrent.name + `.m3u`)
 
-            return res.send(
-                [
-                    '#EXTM3U',
-                    ...files.flatMap((f) => [
-                        `#EXTINF:-1,${f.name}`,
-                        `${domain}${getSteamUrl(link, f.path, encodeToken)}`,
-                    ]),
-                ].join('\n')
-            )
+            // Enhanced M3U format with track information
+            const m3uContent = [
+                '#EXTM3U',
+                '#EXT-X-VERSION:3',
+                `#EXT-X-PLAYLIST-TYPE:VOD`,
+            ]
+
+            files.forEach((f) => {
+                const streamUrl = `${domain}${getSteamUrl(link, f.path, encodeToken)}`
+                const duration = -1 // Unknown duration for torrents
+                
+                // Add EXTINF with file info
+                m3uContent.push(`#EXTINF:${duration},${f.name}`)
+                
+                // Add extended properties for media players
+                m3uContent.push(`#EXT-X-MEDIA-INFO:${JSON.stringify({
+                    name: f.name,
+                    path: f.path,
+                    size: f.length,
+                    type: f.type,
+                })}`)
+                
+                m3uContent.push(streamUrl)
+            })
+
+            return res.send(m3uContent.join('\n'))
         }),
         createRoute('getPlaylist2', async (req, res) => {
             const { torrent, ...query } = req.query
