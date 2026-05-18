@@ -60,7 +60,8 @@ export function createApp(options?: AppOptions): Globals {
                 logger,
                 logStorage,
                 app,
-                client
+                client,
+                dlnaService,
             }
         )
     )

@@ -1,7 +1,7 @@
 {
     "name": "torrent-stream-server",
     "description": "HTTP server to convert any torrent to video stream",
-    "version": "1.10.0",
+    "version": "1.11.8",
     "author": "KiraLT",
     "bin": {
         "torrent-stream-server": "lib/index.js"
@@ -19,6 +19,7 @@
         "express-async-errors": "^3.1.1",
         "express-openapi-validator": "^4.13.1",
         "express-rate-limit": "^5.3.0",
+        "ffmpeg": "^0.0.4",
         "get-folder-size": "^2.0.1",
         "http-terminator": "^3.0.3",
         "jsonwebtoken": "^8.5.1",

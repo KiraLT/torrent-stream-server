@@ -7,6 +7,17 @@ export const mirrors = [
     'https://cdn.jsdelivr.net/gh/ngosang/trackerslist/trackers_all.txt',
 ]
 
+const builtInTrackers = [
+    'udp://tracker.openbittorrent.com:80/announce',
+    'udp://tracker.opentrackr.org:1337/announce',
+    'udp://tracker.internetwarriors.net:1337/announce',
+    'udp://tracker.leechers-paradise.org:6969/announce',
+    'udp://tracker.coppersurfer.tk:6969/announce',
+    'udp://9.rarbg.to:2920/announce',
+    'udp://tracker.pirateparty.gr:6969/announce',
+    'udp://tracker.cyberia.is:6969/announce',
+]
+
 /**
  * Download tracker list from https://github.com/ngosang/trackerslist
  */
@@ -25,7 +36,8 @@ export async function downloadTrackers(): Promise<string[]> {
             continue
         }
     }
-    throw new Error('Failed to download trackers')
+
+    return builtInTrackers
 }
 
 export interface FindFileOptions {

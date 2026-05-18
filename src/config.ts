@@ -59,9 +59,9 @@ const configSchema = z.object({
         /**
          * How many latest logs should be stored and retrieved by API or shown in the dashboard.
          *
-         * Default: `100`
+         * Default: `500`
          */
-        storeLimit: z.number().nonnegative()
+        storeLimit: z.number().nonnegative(),
     }),
     /**
      * Torrent client settings
@@ -197,7 +197,7 @@ const defaultConfig: Config = {
             },
         ],
         level: 'info',
-        storeLimit: 100
+        storeLimit: 500,
     },
     torrents: {
         path: '/tmp/torrent-stream-server',
@@ -206,7 +206,7 @@ const defaultConfig: Config = {
         announce: [],
         urlList: [],
         peerAddresses: [],
-        uploadLimit: 1000,
+        uploadLimit: -1,
         downloadLimit: 5242880,
     },
     security: {

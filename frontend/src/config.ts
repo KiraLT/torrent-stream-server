@@ -14,9 +14,9 @@ export const defaultState: State = {
 }
 
 export const packageName = 'torrent-stream-server'
-export const packageVersion = process.env.REACT_APP_VERSION || '1.0.0'
-export const releasesPage =
-    'https://github.com/KiraLT/torrent-stream-server/releases'
+export const packageVersion = process.env.REACT_APP_VERSION || '1.11.8'
+export const packageRepository = 'brunorohr14/torrent-stream-server'
+export const releasesPage = `https://github.com/${packageRepository}/releases`
 
 export const themes = ['default', 'light', 'dark'] as const
 export type Theme = typeof themes[any]

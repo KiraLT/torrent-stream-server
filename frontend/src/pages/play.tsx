@@ -103,10 +103,10 @@ function PlayPage({
     )
 
     return (
-        <Container className="mt-3">
+        <Container fluid className="stream-page">
             <ResultContainer result={torrent}>
                 {(result) => (
-                    <>
+                    <div className="stream-page-inner">
                         {torrentFile && (
                             <TorrentViewWidget
                                 file={torrentFile}
@@ -117,8 +117,10 @@ function PlayPage({
                                 onFileChange={onFileChange}
                             />
                         )}
-                        <TorrentsListWidget torrent={result} />
-                    </>
+                        <div className="stream-library-section">
+                            <TorrentsListWidget torrent={result} />
+                        </div>
+                    </div>
                 )}
             </ResultContainer>
         </Container>
@@ -133,7 +135,9 @@ function getSubtitleTracks(
 
     return files
         .filter((v) => /\.vtt$/i.test(v.path))
-        .filter((v) => stripExtension(v.path).toLowerCase().startsWith(mediaBase))
+        .filter((v) =>
+            stripExtension(v.path).toLowerCase().startsWith(mediaBase)
+        )
         .map((v) => ({
             id: v.path,
             name: v.name,
@@ -147,7 +151,9 @@ function stripExtension(path: string): string {
 }
 
 function detectLanguage(name: string): string {
-    const match = name.match(/(?:^|[._ -])([a-z]{2}(?:-[a-z]{2})?)(?:[._ -]|$)/i)
+    const match = name.match(
+        /(?:^|[._ -])([a-z]{2}(?:-[a-z]{2})?)(?:[._ -]|$)/i
+    )
 
     return match ? match[1].toLowerCase() : 'pt'
 }

@@ -46,7 +46,7 @@ export class WebtorrentAdapter extends TorrentAdapter {
                         }
                     }
                 )
-            }, 10 * 1000)
+            }, 30 * 1000)
 
             torrent.on('error', (e) => {
                 clearTimeout(timeout)
@@ -99,7 +99,14 @@ export class WebtorrentAdapter extends TorrentAdapter {
                 path: file.path,
                 length: file.length,
                 createReadStream(range) {
+                    prioritizeFileRange(torrent, file, range)
                     return file.createReadStream(range)
+                },
+                select(range) {
+                    prioritizeFileRange(torrent, file, range)
+                },
+                getDownloaded() {
+                    return (file as any).downloaded ?? 0
                 },
                 stop() {
                     file.deselect()
@@ -127,6 +134,34 @@ export class WebtorrentAdapter extends TorrentAdapter {
             getDownloaded() {
                 return torrent.downloaded ?? 0
             },
+            getProgress() {
+                return torrent.progress ?? 0
+            },
+            getNumPeers() {
+                return torrent.numPeers ?? 0
+            },
+            getPeers() {
+                return ((torrent as any).wires || []).map((wire: any) => ({
+                    address: wire.remoteAddress || wire.peerAddress || wire.addr || 'unknown',
+                    port: wire.remotePort,
+                    type: wire.type,
+                    downloadSpeed:
+                        typeof wire.downloadSpeed === 'function'
+                            ? wire.downloadSpeed()
+                            : 0,
+                    uploadSpeed:
+                        typeof wire.uploadSpeed === 'function'
+                            ? wire.uploadSpeed()
+                            : 0,
+                    downloaded: wire.downloaded || 0,
+                    uploaded: wire.uploaded || 0,
+                    amChoking: wire.amChoking,
+                    peerChoking: wire.peerChoking,
+                    requests: Array.isArray(wire.requests)
+                        ? wire.requests.length
+                        : undefined,
+                }))
+            },
             getUploadSpeed() {
                 return torrent.uploadSpeed ?? 0
             },
@@ -134,5 +169,40 @@ export class WebtorrentAdapter extends TorrentAdapter {
                 return torrent.uploaded ?? 0
             },
         }
+    }
+}
+
+function prioritizeFileRange(
+    torrent: WebTorrent.Torrent,
+    file: WebTorrent.TorrentFile,
+    range?: { start?: number; end?: number }
+): void {
+    file.select()
+
+    const pieceLength = (torrent as any).pieceLength
+    const startPiece = (file as any)._startPiece
+    const endPiece = (file as any)._endPiece
+
+    if (
+        typeof pieceLength !== 'number' ||
+        typeof startPiece !== 'number' ||
+        typeof endPiece !== 'number'
+    ) {
+        return
+    }
+
+    const rangeStart = Math.max(range?.start ?? 0, 0)
+    const rangeEnd = Math.min(
+        range?.end ?? rangeStart + pieceLength * 32,
+        file.length - 1
+    )
+    const criticalStartPiece = startPiece + Math.floor(rangeStart / pieceLength)
+    const criticalEndPiece = Math.min(
+        startPiece + Math.floor(rangeEnd / pieceLength),
+        endPiece
+    )
+
+    if (criticalEndPiece >= criticalStartPiece) {
+        ;(torrent as any).critical?.(criticalStartPiece, criticalEndPiece)
     }
 }

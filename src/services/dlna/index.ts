@@ -2,6 +2,7 @@ import { Logger } from 'common-stuff'
 import dgram from 'dgram'
 import http from 'http'
 import https from 'https'
+import { networkInterfaces } from 'os'
 import { randomUUID } from 'crypto'
 import { URL } from 'url'
 
@@ -41,7 +42,8 @@ export class DlnaService {
      * Start DLNA/UPnP discovery service
      */
     async start(serverIp: string, port: number): Promise<void> {
-        this.serverIp = serverIp === '0.0.0.0' ? '127.0.0.1' : serverIp
+        this.serverIp =
+            serverIp === '0.0.0.0' ? getOutboundIpAddress() : serverIp
         this.port = port
 
         try {
@@ -475,6 +477,25 @@ export class DlnaService {
             .replace(/&lt;/g, '<')
             .replace(/&amp;/g, '&')
     }
+}
+
+function getOutboundIpAddress(): string {
+    const interfaces = networkInterfaces()
+
+    for (const name of Object.keys(interfaces)) {
+        const addresses = interfaces[name]
+        if (!addresses) {
+            continue
+        }
+
+        for (const addr of addresses) {
+            if (addr.family === 'IPv4' && !addr.internal) {
+                return addr.address
+            }
+        }
+    }
+
+    return '127.0.0.1'
 }
 
 export default DlnaService

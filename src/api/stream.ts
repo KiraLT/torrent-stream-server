@@ -10,6 +10,7 @@ import { verifyJwtToken, getSteamUrl } from '../helpers'
 import { createRoute, Route, getRouteUrl } from '../services/openapi'
 
 const STREAM_SOCKET_TIMEOUT_MS = 2 * 60 * 60 * 1000
+const STREAM_PREFETCH_BYTES = 64 * 1024 * 1024
 
 export function getStreamRouter(
     { config, client }: Globals,
@@ -70,6 +71,12 @@ export function getStreamRouter(
             if (typeof req.socket.setTimeout === 'function') {
                 req.socket.setTimeout(STREAM_SOCKET_TIMEOUT_MS)
             }
+            if (typeof req.socket.setNoDelay === 'function') {
+                req.socket.setNoDelay(true)
+            }
+            if (typeof req.socket.setKeepAlive === 'function') {
+                req.socket.setKeepAlive(true)
+            }
 
             const torrent = await client.addTorrent(link)
             const files = filterFiles(torrent.files, params)
@@ -101,8 +108,11 @@ export function getStreamRouter(
                 throw new HttpError(HttpStatusCodes.NOT_FOUND)
             }
 
-            res.attachment(fileName)
+            res.type(file.type || 'application/octet-stream')
+            res.setHeader('Content-Disposition', getInlineDisposition(fileName))
             res.setHeader('Accept-Ranges', 'bytes')
+            res.setHeader('Cache-Control', 'public, max-age=0, no-transform')
+            res.setHeader('X-Accel-Buffering', 'no')
 
             const parsedRange = req.headers.range
                 ? rangeParser(file.length, req.headers.range)
@@ -134,6 +144,13 @@ export function getStreamRouter(
             } else {
                 res.setHeader('Content-Length', file.length)
             }
+
+            file.select?.(
+                range || {
+                    start: 0,
+                    end: Math.min(file.length - 1, STREAM_PREFETCH_BYTES),
+                }
+            )
 
             if (req.method === 'HEAD') {
                 return res.end()
@@ -205,4 +222,8 @@ export function getStreamRouter(
             )
         }),
     ]
+}
+
+function getInlineDisposition(fileName: string): string {
+    return `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`
 }
