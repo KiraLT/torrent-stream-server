@@ -7,6 +7,7 @@ import HomePage from 'pages/home'
 import PlayPage from 'pages/play'
 import BrowsePage from 'pages/browse'
 import DashboardPage from 'pages/dashboard'
+import LogsPage from 'pages/logs'
 import { TopNavigation } from 'common/layout'
 import { VersionAlert } from 'features/version'
 
@@ -28,6 +29,7 @@ export function Pages(): JSX.Element {
                             component={DashboardPage}
                             exact
                         />
+                        <Route path="/logs" component={LogsPage} exact />
                     </Switch>
                 </div>
                 <footer className="footer">
@@ -35,7 +37,7 @@ export function Pages(): JSX.Element {
                         <div className="copyright">
                             Find on{' '}
                             <a
-                                href="https://github.com/KiraLT/torrent-stream-server"
+                                href="https://github.com/brunorohr14/torrent-stream-server"
                                 target="_blank"
                                 rel="noreferrer"
                             >

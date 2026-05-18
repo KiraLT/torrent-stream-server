@@ -1,14 +1,43 @@
 import React, { memo } from 'react'
 import { Alert } from 'react-bootstrap'
 
-import { VideoPlayerWidget } from './video'
+import { MediaQueueItem, SubtitleTrack, VideoPlayerWidget } from './video'
 import { TextPlayerWidget } from './text'
 import { ImagePlayerWidget } from './image'
 
 export const FilePlayerWidget = memo(
-    ({ url, type, name }: { url: string; type: string; name: string }) => {
+    ({
+        url,
+        type,
+        name,
+        path,
+        playlist,
+        subtitleTracks,
+        bearer,
+        onFileChange,
+    }: {
+        url: string
+        type: string
+        name: string
+        path?: string
+        playlist?: MediaQueueItem[]
+        subtitleTracks?: SubtitleTrack[]
+        bearer?: string
+        onFileChange?: (file: MediaQueueItem) => void
+    }) => {
         if (type.includes('video') || type.includes('audio')) {
-            return <VideoPlayerWidget url={url} type={type} />
+            return (
+                <VideoPlayerWidget
+                    url={url}
+                    type={type}
+                    name={name}
+                    currentPath={path}
+                    playlist={playlist}
+                    subtitleTracks={subtitleTracks}
+                    bearer={bearer}
+                    onFileChange={onFileChange}
+                />
+            )
         }
         if (type.includes('image')) {
             return <ImagePlayerWidget url={url} name={name} />

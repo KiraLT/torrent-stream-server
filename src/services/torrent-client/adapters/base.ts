@@ -4,8 +4,24 @@ export interface TorrentAdapterTorrent {
     remove(): Promise<void>
     getDownloadSpeed(): number
     getDownloaded(): number
+    getProgress(): number
+    getNumPeers(): number
+    getPeers?(): TorrentAdapterPeer[]
     getUploadSpeed(): number
     getUploaded(): number
+}
+
+export interface TorrentAdapterPeer {
+    address: string
+    port?: number
+    type?: string
+    downloadSpeed: number
+    uploadSpeed: number
+    downloaded: number
+    uploaded: number
+    amChoking?: boolean
+    peerChoking?: boolean
+    requests?: number
 }
 
 export interface TorrentAdapterFile {
@@ -16,6 +32,8 @@ export interface TorrentAdapterFile {
         start: number
         end: number
     }): NodeJS.ReadableStream
+    select?(range?: { start?: number; end?: number }): void
+    getDownloaded?(): number
     stop(): void
 }
 

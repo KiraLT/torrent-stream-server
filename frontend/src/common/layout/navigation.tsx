@@ -80,6 +80,13 @@ export function TopNavigation(): JSX.Element {
                                 >
                                     Dashboard
                                 </Nav.Link>
+                                <Nav.Link
+                                    as={Link}
+                                    onClick={() => setOpen(false)}
+                                    to="/logs"
+                                >
+                                    Logs
+                                </Nav.Link>
                             </Nav>
                         </div>
                     </Collapse>

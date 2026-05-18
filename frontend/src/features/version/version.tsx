@@ -3,14 +3,14 @@ import { useGlobal } from 'reactn'
 import { toast } from 'react-toastify'
 
 import { getLatestVersion } from './utils'
-import { packageName, packageVersion, releasesPage } from 'config'
+import { packageRepository, packageVersion, releasesPage } from 'config'
 
 export function VersionAlert(): JSX.Element {
     const [latestVersionAlert, setLatestVersionAlert] =
         useGlobal('latestVersionAlert')
 
     useEffect(() => {
-        getLatestVersion(packageName)
+        getLatestVersion(packageRepository)
             .then((version) => {
                 if (
                     latestVersionAlert !== version &&
